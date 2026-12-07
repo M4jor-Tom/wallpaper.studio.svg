@@ -19,7 +19,7 @@ use style::{RAINBOW, shade};
 
 /// The spot halftone every zine disc is filled with.
 #[derive(Template)]
-#[template(path = "zine/defs.svg")]
+#[template(path = "zine/defs.svg", escape = "none", whitespace = "suppress")]
 struct Defs<'a> {
     spot: &'a str,
     period: String,

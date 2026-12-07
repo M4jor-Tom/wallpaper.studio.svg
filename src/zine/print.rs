@@ -84,7 +84,7 @@ pub fn sunburst(c: (f64, f64), reach: f64) -> Vec<String> {
 /// The print's backdrop, bottom to top: the sheet, the sunburst turning about its origin (none
 /// under a moon), and the halftone disc.
 #[derive(Template)]
-#[template(path = "zine/header.svg")]
+#[template(path = "zine/header.svg", escape = "none", whitespace = "suppress")]
 struct Header {
     ws: String,
     hs: String,

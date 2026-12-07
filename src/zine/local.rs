@@ -31,7 +31,7 @@ const FROST: [&str; 6] = [
 
 /// `paint` off is the silhouette: the same shapes, no fill, no face.
 #[derive(Template)]
-#[template(path = "zine/local.svg")]
+#[template(path = "zine/local.svg", escape = "none", whitespace = "suppress")]
 struct Local<'a> {
     paint: bool,
     fx: Fx,

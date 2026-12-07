@@ -194,7 +194,7 @@ struct HexBorder {
 /// Layering is fixed by the template's loop order (voids, tris, hexes), not by field order.
 /// The `+%}` markers in trihex.svg are load-bearing: they keep the space before an optional attribute.
 #[derive(askama::Template)]
-#[template(path = "blueprint/trihex.svg")]
+#[template(path = "blueprint/trihex.svg", escape = "none", whitespace = "suppress")]
 struct Trihex {
     ws: String,
     hs: String,

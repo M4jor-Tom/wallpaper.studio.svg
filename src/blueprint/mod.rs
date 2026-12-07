@@ -14,7 +14,7 @@ pub use style::css;
 /// `bg` is `userSpaceOnUse` so any shape can paint canvas: `objectBoundingBox` would squeeze the ramp
 /// into one hexagon, and a shut CLOSEOPEN blind would show as a patch.
 #[derive(Template)]
-#[template(path = "blueprint/defs.svg")]
+#[template(path = "blueprint/defs.svg", escape = "none", whitespace = "suppress")]
 struct Defs {
     w04: String,
     h: String,

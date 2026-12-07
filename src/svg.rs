@@ -16,7 +16,7 @@ use crate::zine::{local, park, punk, rider};
 
 /// Halo and vignette: the trihex layer over the rain, so the halo masks it around the icon.
 #[derive(askama::Template)]
-#[template(path = "blueprint/over.svg")]
+#[template(path = "blueprint/over.svg", escape = "none", whitespace = "suppress")]
 struct Over {
     ws: String,
     hs: String,
@@ -27,7 +27,7 @@ struct Over {
 
 /// `root.svg` ends in TWO newlines: askama trims one, and the corpus expects a trailing `\n`.
 #[derive(askama::Template)]
-#[template(path = "root.svg")]
+#[template(path = "root.svg", escape = "none", whitespace = "suppress")]
 struct Root {
     view_box: String,
     ws: String,

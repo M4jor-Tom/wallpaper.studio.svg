@@ -20,7 +20,7 @@ pub struct Sticker {
 
 /// Bottom to top: every shadow, every outline, then the art, so the outlines merge into one edge.
 #[derive(Template)]
-#[template(path = "zine/rider.svg")]
+#[template(path = "zine/rider.svg", escape = "none", whitespace = "suppress")]
 struct Rider<'a> {
     spot: &'a str,
     paper: &'static str,

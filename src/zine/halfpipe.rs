@@ -93,7 +93,7 @@ struct Rib {
 
 /// Layering is the template's: header (sheet, sunburst, disc), wall masks, walls, floor, ribs, lines.
 #[derive(Template)]
-#[template(path = "zine/halfpipe.svg")]
+#[template(path = "zine/halfpipe.svg", escape = "none", whitespace = "suppress")]
 struct Halfpipe<'a> {
     header: String,
     sheet: &'static str,

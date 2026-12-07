@@ -23,7 +23,7 @@ struct Streak {
 
 /// No `transform` attribute on the rect: under reduced motion it rests where it starts.
 #[derive(Template)]
-#[template(path = "zine/snow.svg")]
+#[template(path = "zine/snow.svg", escape = "none", whitespace = "suppress")]
 struct Layer {
     tw: String,
     th: String,

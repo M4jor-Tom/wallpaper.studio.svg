@@ -17,7 +17,7 @@ struct Stop {
 
 /// `paint` off is the silhouette: the same shapes, no fill, no face.
 #[derive(Template)]
-#[template(path = "zine/park.svg")]
+#[template(path = "zine/park.svg", escape = "none", whitespace = "suppress")]
 struct Park<'a> {
     paint: bool,
     lens_flow: bool,

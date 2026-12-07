@@ -86,7 +86,7 @@ fn draw(i: usize, p: &Peak, s: f64) -> PeakSvg {
 
 /// Layering is the template's: header (sheet, sunburst, disc), back peaks, ground band, front peaks.
 #[derive(Template)]
-#[template(path = "zine/summit.svg")]
+#[template(path = "zine/summit.svg", escape = "none", whitespace = "suppress")]
 struct Summit<'a> {
     header: String,
     ws: String,

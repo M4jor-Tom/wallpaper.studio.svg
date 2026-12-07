@@ -140,7 +140,7 @@ fn crest() -> (Vec<Spike>, Vec<Spike>) {
 /// `paint` off is the silhouette: the same shapes, no fill, no face. `class` names the animations
 /// that are on; their CSS drives the parts beneath (`.zwave .zsp`, `.zchat .zlo`, ...).
 #[derive(Template)]
-#[template(path = "zine/punk.svg")]
+#[template(path = "zine/punk.svg", escape = "none", whitespace = "suppress")]
 struct Punk<'a> {
     paint: bool,
     class: Option<String>,

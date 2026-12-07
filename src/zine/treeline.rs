@@ -116,7 +116,7 @@ fn draw(row: usize, i: usize, p: &Pine, s: f64) -> PineSvg {
 
 /// Layering is the template's: header (sheet, moon), back hill, back pines, front hill, front pines.
 #[derive(Template)]
-#[template(path = "zine/treeline.svg")]
+#[template(path = "zine/treeline.svg", escape = "none", whitespace = "suppress")]
 struct Treeline<'a> {
     header: String,
     sheet: &'static str,
