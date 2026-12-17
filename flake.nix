@@ -36,6 +36,23 @@
         }
       );
 
+      checks = forAll (pkgs: {
+        project = pkgs.rustPlatform.buildRustPackage {
+          pname = "wallpaper-studio-project";
+          version = "0.1.0";
+          src = pkgs.lib.fileset.toSource {
+            root = ./.;
+            fileset = pkgs.lib.fileset.unions [ ./Cargo.toml ./build.rs ./parameters.proto ./src ./templates ./project ];
+          };
+          nativeBuildInputs = [ pkgs.protobuf ];
+          PROTOC = "${pkgs.protobuf}/bin/protoc";
+          cargoRoot = "project";
+          buildAndTestSubdir = "project";
+          cargoLock.lockFile = ./project/Cargo.lock;
+          installPhase = "touch $out";
+        };
+      });
+
       apps = forAll (pkgs: rec {
         bgsvg = {
           type = "app";
