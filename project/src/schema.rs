@@ -1,14 +1,12 @@
 //! Studio-bindable semantic fields, checked against the generator schema.
 //!
-//! `path` is a dotted path into the config JSON, and it is also each control's
-//! `name` attribute -- form encoding keys on `name`, so the two are one thing.
-//! A `oneof` is a `Choice`: its value names which branch is present.
+//! `path` is a dotted path into the config JSON. A `oneof` is a `Choice`: its
+//! value names which branch is present.
 //!
-//! A field is shown, and sent, only when every `Gate` from `gates()` holds:
-//! the branch it sits under is the selected one, the toggle it sits under is
-//! checked, some selected item carries one of its mood block's moods, and a
-//! colour that can follow is not following. `cfg::holds` decides each gate for
-//! a posted form; the generated stylesheet states the same gates in CSS.
+//! A field is semantically visible only when every `Gate` from `gates()` holds:
+//! its parent branch or toggle is selected, its mood block is active, and a
+//! followable colour is not following. `visible` evaluates these conditions
+//! against a supplied selector, independently of any editor form.
 
 use bgsvg::mood::{MOODS, Mood};
 
@@ -34,8 +32,7 @@ pub enum Field {
     /// A proto `bool`: checked sends `true`, unchecked sends nothing (the
     /// proto3 zero). Separate from `Toggle` because that one sends `{}`.
     Flag { path: &'static str },
-    /// `follow` is the label of a checkbox that, while checked, omits the
-    /// colour from the config so the renderer derives it.
+    /// `follow` marks a colour whose value can be derived from another setting.
     Color {
         path: &'static str,
         def: &'static str,
@@ -363,9 +360,9 @@ pub static FIELDS: &[Field] = &[
     },
 ];
 
-/// The proto enum each control corresponds to. Only the *names* live here --
-/// the values come from FIELDS, so the list the form offers and the list the
-/// drift test verifies cannot disagree.
+/// The proto enum each field corresponds to. Only the *names* live here --
+/// the values come from FIELDS, so the declared values and drift test cannot
+/// disagree.
 #[cfg(test)]
 const ENUM_PROTO_NAMES: &[(&str, &str)] = &[
     ("background.trihex.motion", ".svg_builder.Trihex.Motion"),
