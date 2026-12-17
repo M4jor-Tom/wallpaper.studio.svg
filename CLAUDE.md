@@ -2,20 +2,23 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-`svg_builder` generates a **self-contained, CSS-animated SVG** wallpaper. Two **moods** ship: `blueprint` (a hexagon lattice with sparse triangles + a center icon) and `zine` (a black print: snowy backgrounds, a rider head on a spinning board). Any background, icon and overlay combine across moods. Everything is one Rust crate: the askama templates under `templates/` are inlined into the binary at compile time, so nothing is read from disk at runtime, and the rendered SVG itself carries no external assets — even the "space" starfield is drawn as SVG primitives, so output stays small and crisp at any resolution.
+`svg_builder` generates a **self-contained, CSS-animated SVG** wallpaper. Two **moods** ship: `blueprint` (a hexagon lattice with sparse triangles + a center icon) and `zine` (a black print: snowy backgrounds, a rider head on a spinning board). Any background, icon and overlay combine across moods. The root `bgsvg` crate is a standalone generator: the askama templates under `templates/` are inlined into the binary at compile time, so nothing is read from disk at runtime, and the rendered SVG itself carries no external assets — even the "space" starfield is drawn as SVG primitives, so output stays small and crisp at any resolution.
 
 ## Commands
 
 ```sh
 nix run .#bgsvg                        # renders the schema's defaults
 nix run .#bgsvg -- path/to/config.json
-nix develop -c cargo test             # EVERY check — run after ANY change
+nix develop -c cargo test             # generator — run after ANY change
+nix develop -c cargo test --manifest-path project/Cargo.toml --locked  # Studio adapter
 nix develop -c cargo test --test golden -- --ignored regenerate_the_corpus   # ONLY after an intended visual change
 nix build                              # default package = bgsvg; runs cargo test
 ```
 Without Nix: Rust 1.85+ and `protoc` on `PATH`.
 
-**`cargo test` is the whole check** — one command, two questions, and a change is unfinished until it passes. Everything lives under `tests/`; there is no second runner and no other language. Consumers such as `wallpaper.studio.ui` link this crate as a Cargo dependency (`render_to_string`, `load`, `params::{parse_res, RESOLUTIONS, DESCRIPTOR}`, and the mood catalogue `mood::{Mood, MOODS}`), so those are public API: renaming one breaks a build outside this tree. `MOODS` tags every `oneof` branch (`background.summit`, `icon.ship`, the `zine` block) with its moods, and a test walks `DESCRIPTOR` so a new branch cannot be missing from it.
+The separate `project/` crate, `wallpaper-studio-project`, depends on `bgsvg` and `wallpaper-bind`. Keep the generator independent of the adapter and the binding library. The adapter's `PLAYBACK_JS` updater is for trusted `bgsvg` frames only, never hand-authored SVG.
+
+**Root `cargo test` checks the generator** — one command, two questions, and a change is unfinished until it passes. Consumers such as `wallpaper.studio.ui` link this crate as a Cargo dependency (`render_to_string`, `load`, `params::{parse_res, RESOLUTIONS, DESCRIPTOR}`, and the mood catalogue `mood::{Mood, MOODS}`), so those are public API: renaming one breaks a build outside this tree. `MOODS` tags every `oneof` branch (`background.summit`, `icon.ship`, the `zine` block) with its moods, and a test walks `DESCRIPTOR` so a new branch cannot be missing from it.
 
 *Is the render well-formed?* `tests/configs.rs` builds every config in `params::valid_configs` (145 today: every background × icon × overlay, plus each zine setting on a fixed base) and asserts the invariants below, alongside the `#[test]` functions in `src/`.
 
@@ -23,7 +26,7 @@ Without Nix: Rust 1.85+ and `protoc` on `PATH`.
 
 ## Architecture
 
-`src/svg.rs` assembles the page; `src/blueprint/{trihex,matrix,icon,style}.rs` and `src/zine/*.rs` draw it; `src/mood.rs` is the mood catalogue; `src/params.rs` is the boundary with the outside world; `src/rng.rs` is why the picture is reproducible. `flake.nix` just wraps the crate as the `bgsvg` app. Each mood owns a folder of code (`src/<mood>/`), templates (`templates/<mood>/`) and docs. Read `docs/moods/<mood>/` (README + images + `samples/`) for the mood you are touching before touching anything visual — it is that mood's graphic contract, and the point is to extend the look without breaking it.
+`src/svg.rs` assembles the page; `src/blueprint/{trihex,matrix,icon,style}.rs` and `src/zine/*.rs` draw it; `src/mood.rs` is the mood catalogue; `src/params.rs` is the boundary with the outside world; `src/rng.rs` is why the picture is reproducible. `flake.nix` wraps the generator as the `bgsvg` app and checks the Studio adapter separately. Each mood owns a folder of code (`src/<mood>/`), templates (`templates/<mood>/`) and docs. Read `docs/moods/<mood>/` (README + images + `samples/`) for the mood you are touching before touching anything visual — it is that mood's graphic contract, and the point is to extend the look without breaking it.
 
 **One config, one render** — an optional JSON config path is the whole input
 (no argument renders the schema's defaults) and `parameters.proto` is its

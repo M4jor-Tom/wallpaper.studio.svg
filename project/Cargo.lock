@@ -554,13 +554,25 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
+name = "wallpaper-bind"
+version = "0.1.0"
+source = "git+https://github.com/M4jor-Tom/wallpaper.bind.git?rev=ec1ce5be6acd0efc21d91cc9e44c2d953627832b#ec1ce5be6acd0efc21d91cc9e44c2d953627832b"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "wallpaper-studio-project"
 version = "0.1.0"
 dependencies = [
  "bgsvg",
  "prost",
  "prost-types",
+ "serde",
  "serde_json",
+ "tempfile",
+ "wallpaper-bind",
 ]
 
 [[package]]
