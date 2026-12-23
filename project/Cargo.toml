@@ -7,7 +7,7 @@ publish = false
 
 [dependencies]
 bgsvg = { path = ".." }
-wallpaper-bind = { git = "https://github.com/M4jor-Tom/wallpaper.bind.git", rev = "ec1ce5be6acd0efc21d91cc9e44c2d953627832b" }
+wallpaper-bind = { git = "https://github.com/M4jor-Tom/wallpaper.bind.git", rev = "5b86341839ad1ee5497c55d268301c4a66fc7ddf" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 

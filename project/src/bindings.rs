@@ -208,6 +208,22 @@ mod tests {
             json!({"icon":{"punk":{}}})
         );
     }
+    #[test]
+    fn daylight_uses_the_design_when_unavailable() {
+        let p = project(
+            json!({"icon":{"punk":{"rider":{"spin_rpm":9}}}}),
+            json!({(SPIN):range("daylight", [2,24])}),
+        );
+        for (daylight, want) in [(None, 9), (Some(0.), 2), (Some(50.), 13)] {
+            let s = Samples {
+                daylight,
+                ..Samples::default()
+            };
+            let scene = resolve(&p, &s).unwrap().scene;
+            assert_eq!(scene["icon"]["punk"]["rider"]["spin_rpm"], want);
+        }
+    }
+
     fn project(design: Value, cables: Value) -> Project {
         serde_json::from_value(
             json!({"version":1,"design":design,"size":[800,600],"cables":cables}),
