@@ -10,23 +10,23 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 nix run .#bgsvg                        # renders the schema's defaults
 nix run .#bgsvg -- path/to/config.json
 nix develop -c cargo test             # generator — run after ANY change
-nix develop -c cargo test --manifest-path project/Cargo.toml --locked  # Studio adapter
+nix flake check                       # build and test the standalone bgsvg package
 nix develop -c cargo test --test golden -- --ignored regenerate_the_corpus   # ONLY after an intended visual change
 nix build                              # default package = bgsvg; runs cargo test
 ```
 Without Nix: Rust 1.85+ and `protoc` on `PATH`.
 
-The separate `project/` crate, `wallpaper-studio-project`, depends on `bgsvg` and `wallpaper-bind`. Keep the generator independent of the adapter and the binding library. The adapter's `PLAYBACK_JS` updater is for trusted `bgsvg` frames only, never hand-authored SVG.
+Keep `bgsvg` independent of Studio project playback and bindings.
 
 **Root `cargo test` checks the generator** — one command, two questions, and a change is unfinished until it passes. Consumers such as `wallpaper.studio.ui` link this crate as a Cargo dependency (`render_to_string`, `load`, `params::{parse_res, RESOLUTIONS, DESCRIPTOR}`, and the mood catalogue `mood::{Mood, MOODS}`), so those are public API: renaming one breaks a build outside this tree. `MOODS` tags every `oneof` branch (`background.summit`, `icon.ship`, the `zine` block) with its moods, and a test walks `DESCRIPTOR` so a new branch cannot be missing from it.
 
-*Is the render well-formed?* `tests/configs.rs` builds every config in `params::valid_configs` (145 today: every background × icon × overlay, plus each zine setting on a fixed base) and asserts the invariants below, alongside the `#[test]` functions in `src/`.
+*Is the render well-formed?* `tests/configs.rs` builds every config in `params::valid_configs` (every background × icon × overlay, plus each zine setting on a fixed base) and asserts the invariants below, alongside the `#[test]` functions in `src/`.
 
 *Is it unchanged?* `tests/golden.rs` re-renders those same configs and compares bytes against `tests/golden/<sha512 of the SVG>/`, each config kept beside the `<sha512 of the SVG>_background.svg` it renders. One rule covers both files — each is named by the sha512 of its own bytes, exactly as written — so `sha512sum` reproduces every name unaided. The SVG is kept, not just its hash, so a failure reports the first differing byte instead of only a moved hash. `tests/configs.rs` and `tests/golden.rs` both enumerate from `params::valid_configs` rather than each carrying its own loop. The contract is **at most one config per distinct picture (no two configs render the same SVG), with every setting reached at least once**, not a full cross product: zine settings are sampled one at a time on a fixed base, and a setting with no visible effect is valid but never listed. So a new axis cannot reach one surface and miss the other — add an enum value and both sweeps grow. Test data is committed alone: a `test(golden): …` commit holds only `tests/golden/`, and the code commit before it must leave the golden test reporting `missing:` lines only, never `changed:` or `stale:`. It fails on any byte that moves, so `regenerate_the_corpus` is `#[ignore]`d and must be asked for by name; read the diff first — a golden change you did not intend is the regression.
 
 ## Architecture
 
-`src/svg.rs` assembles the page; `src/blueprint/{trihex,matrix,icon,style}.rs` and `src/zine/*.rs` draw it; `src/mood.rs` is the mood catalogue; `src/params.rs` is the boundary with the outside world; `src/rng.rs` is why the picture is reproducible. `flake.nix` wraps the generator as the `bgsvg` app and checks the Studio adapter separately. Each mood owns a folder of code (`src/<mood>/`), templates (`templates/<mood>/`) and docs. Read `docs/moods/<mood>/` (README + images + `samples/`) for the mood you are touching before touching anything visual — it is that mood's graphic contract, and the point is to extend the look without breaking it.
+`src/svg.rs` assembles the page; `src/blueprint/{trihex,matrix,icon,style}.rs` and `src/zine/*.rs` draw it; `src/mood.rs` is the mood catalogue; `src/params.rs` is the boundary with the outside world; `src/rng.rs` is why the picture is reproducible. `flake.nix` wraps the generator as the `bgsvg` app and uses the same package for `nix flake check`. Each mood owns a folder of code (`src/<mood>/`), templates (`templates/<mood>/`) and docs. Read `docs/moods/<mood>/` (README + images + `samples/`) for the mood you are touching before touching anything visual — it is that mood's graphic contract, and the point is to extend the look without breaking it.
 
 **One config, one render** — an optional JSON config path is the whole input
 (no argument renders the schema's defaults) and `parameters.proto` is its

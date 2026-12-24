@@ -1,6 +1,18 @@
-//! No SVG markup in Rust source outside `#[cfg(test)]`: templates own every `<tag`.
+//! Keep the generator standalone and SVG markup in templates.
 
 use std::path::{Path, PathBuf};
+
+#[test]
+fn bgsvg_is_independent_of_studio_playback() {
+    assert!(!Path::new("project/Cargo.toml").exists());
+    let lock = include_str!("../Cargo.lock");
+    for package in ["wallpaper-studio-project", "wallpaper-bind"] {
+        assert!(
+            !lock.contains(&format!("name = \"{package}\"")),
+            "unexpected dependency: {package}"
+        );
+    }
+}
 
 fn sources(dir: &Path) -> Vec<PathBuf> {
     std::fs::read_dir(dir)
