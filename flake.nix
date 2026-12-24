@@ -49,7 +49,7 @@
           cargoRoot = "project";
           buildAndTestSubdir = "project";
           cargoLock.lockFile = ./project/Cargo.lock;
-          cargoLock.outputHashes."wallpaper-bind-0.1.0" = "sha256-cyebIBUO23dPX2ljiLzzh4Dw0dxnW3jJKshAcnni2TM=";
+          cargoLock.outputHashes."wallpaper-bind-0.1.0" = "sha256-VmSzfyskNGTNaDAYG2x1m7G5ABf8Huo0XVq1R7fOAZU=";
           installPhase = "touch $out";
         };
       });
