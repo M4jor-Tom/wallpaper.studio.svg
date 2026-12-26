@@ -23,7 +23,11 @@ struct HexRing {
 }
 
 #[derive(askama::Template)]
-#[template(path = "blueprint/hexatri.svg", escape = "none", whitespace = "suppress")]
+#[template(
+    path = "blueprint/hexatri.svg",
+    escape = "none",
+    whitespace = "suppress"
+)]
 struct Hexatri {
     rings: Vec<HexRing>,
     a: &'static str,

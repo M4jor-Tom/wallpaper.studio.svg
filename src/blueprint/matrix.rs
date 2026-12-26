@@ -20,7 +20,11 @@ struct RainColumn {
 }
 
 #[derive(askama::Template)]
-#[template(path = "blueprint/matrix.svg", escape = "none", whitespace = "suppress")]
+#[template(
+    path = "blueprint/matrix.svg",
+    escape = "none",
+    whitespace = "suppress"
+)]
 struct Matrix {
     fs: String,
     rgb: String,
