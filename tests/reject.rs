@@ -56,21 +56,15 @@ fn every_bad_config_exits_two() {
     rejected(None, "a missing config file must be rejected");
 }
 
+// through the binary: `main` handing its code to the shell is the one line a
+// call to `run` cannot cover
 #[test]
 fn two_arguments_are_a_usage_error() {
-    let args = ["--configs".to_string(), "--configs".to_string()];
-    assert_eq!(wallpaper_studio_svg::run(&args), 2);
-}
-
-// the only line `run` cannot cover: `main` has to hand its code to the shell
-#[test]
-fn the_binary_exits_with_the_code_run_returns() {
-    let status = std::process::Command::new(env!("CARGO_BIN_EXE_wallpaper-studio-svg"))
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_wallpaper-studio-svg"))
         .args(["--configs", "--configs"])
-        .stderr(std::process::Stdio::null())
-        .status()
+        .output()
         .expect("the binary runs");
-    assert_eq!(status.code(), Some(2));
+    assert_eq!(out.status.code(), Some(2));
 }
 
 // the control: otherwise a run() that always returned 2 would pass every rejection above
