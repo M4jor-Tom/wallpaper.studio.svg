@@ -19,7 +19,8 @@ verify: check test mutate build
 # <<< bootstrap
 
 # Every tool comes from the flake's dev shell: `nix develop --command make verify`.
-# These targets hang this repository's own gates on the managed ones above.
+# These rules only add prerequisites to the managed targets above; bootstrap.sh
+# reports them as redefinitions on a rerun, and they are not.
 .PHONY: lint hook-tests package
 check: lint
 test: hook-tests
