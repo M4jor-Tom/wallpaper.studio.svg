@@ -14,7 +14,7 @@
 
 - [ ] A mood filter in `wallpaper.studio.ui` — list items by `mood::MOODS`, and adopt the
   `background.trihex` schema (the studio pins this crate through `Cargo.lock`, so it keeps
-  working until someone runs `cargo update -p bgsvg`).
+  working until someone runs `cargo update -p wallpaper-studio-svg`).
 - [ ] Field paths on `Error::Invalid` — only one cross-field rule exists today
   (`CLOSEOPEN` with `NONE`) and its message names both fields, so a consumer can
   place it without one. Revisit when a second cross-field rule appears.

@@ -1,5 +1,5 @@
 {
-  description = "svg_builder — animated SVG background generator (mood + resolution matching)";
+  description = "wallpaper.studio.svg — animated SVG background generator (mood + resolution matching)";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
 
@@ -12,8 +12,8 @@
       packages = forAll (
         pkgs:
         rec {
-          bgsvg = pkgs.rustPlatform.buildRustPackage {
-            pname = "bgsvg";
+          wallpaper-studio-svg = pkgs.rustPlatform.buildRustPackage {
+            pname = "wallpaper-studio-svg";
             version = "0.1.0";
             # only what the build reads; ./tests holds the goldens `cargo test` checks
             src = pkgs.lib.fileset.toSource {
@@ -32,20 +32,20 @@
             nativeBuildInputs = [ pkgs.protobuf ];
             PROTOC = "${pkgs.protobuf}/bin/protoc";
           };
-          default = bgsvg;
+          default = wallpaper-studio-svg;
         }
       );
 
       checks = forAll (pkgs: {
-        bgsvg = self.packages.${pkgs.stdenv.hostPlatform.system}.bgsvg;
+        wallpaper-studio-svg = self.packages.${pkgs.stdenv.hostPlatform.system}.wallpaper-studio-svg;
       });
 
       apps = forAll (pkgs: rec {
-        bgsvg = {
+        wallpaper-studio-svg = {
           type = "app";
-          program = "${self.packages.${pkgs.stdenv.hostPlatform.system}.bgsvg}/bin/bgsvg";
+          program = "${self.packages.${pkgs.stdenv.hostPlatform.system}.wallpaper-studio-svg}/bin/wallpaper-studio-svg";
         };
-        default = bgsvg;
+        default = wallpaper-studio-svg;
       });
 
       devShells = forAll (pkgs: {

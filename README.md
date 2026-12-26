@@ -1,4 +1,4 @@
-# bgsvg — trihexagonal animated SVG background builder
+# wallpaper.studio.svg — trihexagonal animated SVG background builder
 
 Generates a self-contained `.svg`. Two **moods** ship: `blueprint` (a
 **hexagon lattice with sparse triangles** plus a **center icon**, light theme)
@@ -35,7 +35,7 @@ a rotating ship cannot be resolved to anything — it can only be rejected if
 you try to write one:
 
 ```sh
-$ bgsvg rotate-ship.json
+$ wallpaper-studio-svg rotate-ship.json
 rotate-ship.json: unknown field `motion`, there are no fields at line 1 column 25
 ```
 
@@ -66,7 +66,7 @@ a window cannot fall out of step with its blind.
 `parameters.proto` cannot express, checked in `validate()`:
 
 ```sh
-$ bgsvg closeopen-none.json
+$ wallpaper-studio-svg closeopen-none.json
 closeopen-none.json: background.trihex.motion CLOSEOPEN has nothing to reveal with
 background.trihex.image NONE (its hexagons open onto an image); set image STARFIELD, or motion
 LIGHTS
@@ -93,9 +93,9 @@ the icon).
 ## Run
 
 ```sh
-nix run .#bgsvg                           # the schema's defaults
-nix run .#bgsvg -- path/to/config.json
-nix run .#bgsvg -- --configs              # dump the corpus as JSON lines
+nix run .#wallpaper-studio-svg                           # the schema's defaults
+nix run .#wallpaper-studio-svg -- path/to/config.json
+nix run .#wallpaper-studio-svg -- --configs              # dump the corpus as JSON lines
 nix develop -c cargo test                 # generator checks
 ```
 
@@ -166,7 +166,7 @@ writing four sizes to a single file is not expressible. `CLOSEOPEN` with
 
 ```sh
 nix develop -c cargo test
-nix flake check                # build and test the standalone bgsvg package
+nix flake check                # build and test the standalone wallpaper-studio-svg package
 ```
 
 Builds every config in `params::valid_configs` (every background × icon ×
@@ -196,7 +196,7 @@ nothing has to trust this program to check its own work:
 
 ```sh
 sha512sum tests/golden/<D>/*                              # -> <F>, <D>
-nix run .#bgsvg -- tests/golden/<D>/<F>_parameters.json
+nix run .#wallpaper-studio-svg -- tests/golden/<D>/<F>_parameters.json
 sha512sum out/trihex-*.svg                               # -> D
 ```
 

@@ -1,9 +1,9 @@
 //! Golden corpus: every schema-valid config, kept beside the SVG it renders.
-use bgsvg::params::{parse_res, valid_configs};
-use bgsvg::render_to_string;
 use sha2::{Digest, Sha512};
 use std::collections::BTreeMap;
 use std::path::Path;
+use wallpaper_studio_svg::params::{parse_res, valid_configs};
+use wallpaper_studio_svg::render_to_string;
 
 const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/golden");
 const JSON_SUFFIX: &str = "_parameters.json";
@@ -42,7 +42,7 @@ fn corpus() -> Corpus {
         let line = serde_json::to_string(cfg).expect("a config must serialise");
         let svg = render_to_string(&line, w, h).unwrap_or_else(|e| panic!("{line}: {e}"));
         roxmltree::Document::parse(&svg).unwrap_or_else(|e| panic!("{line}: {e}"));
-        // on disk: exactly what `bgsvg --configs` prints plus a newline; the name hashes these bytes
+        // on disk: exactly what `wallpaper-studio-svg --configs` prints plus a newline; the name hashes these bytes
         let json = format!("{line}\n").into_bytes();
         out.insert(sha(&json), (json, svg.into_bytes()));
     }

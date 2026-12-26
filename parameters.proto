@@ -1,5 +1,5 @@
 syntax = "proto3";
-package svg_builder;
+package wallpaper.studio.svg;
 
 // Every zero value is the default, so `{}` is a complete config.
 message Parameters {

@@ -1,4 +1,4 @@
-use bgsvg::params::DESCRIPTOR;
+use wallpaper_studio_svg::params::DESCRIPTOR;
 
 #[test]
 fn the_descriptor_carries_the_whole_schema() {
@@ -6,7 +6,7 @@ fn the_descriptor_carries_the_whole_schema() {
 
     let s = String::from_utf8_lossy(DESCRIPTOR);
     for name in [
-        "svg_builder",
+        "wallpaper.studio.svg",
         "Parameters",
         "Output",
         "Background",

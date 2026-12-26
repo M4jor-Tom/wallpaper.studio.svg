@@ -10,7 +10,7 @@ fn main() -> Result<()> {
 
     pbjson_build::Builder::new()
         .register_descriptors(&fs::read(&descriptor)?)?
-        .build(&[".svg_builder"])?;
+        .build(&[".wallpaper.studio.svg"])?;
 
     println!("cargo:rerun-if-changed=parameters.proto");
     Ok(())

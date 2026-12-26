@@ -1,6 +1,6 @@
 # Graphic mood
 
-Reference for anyone — human or agent — extending the `bgsvg` crate. It records
+Reference for anyone — human or agent — extending the `wallpaper-studio-svg` crate. It records
 *why* the output looks the way it does, so new features join the system instead
 of arriving from a different one.
 
@@ -255,7 +255,7 @@ add a second focal point.
 ## Regenerating
 
 ```sh
-for f in docs/moods/blueprint/samples/*.json; do target/release/bgsvg "$f"; done
+for f in docs/moods/blueprint/samples/*.json; do target/release/wallpaper-studio-svg "$f"; done
 ```
 
 The `.svg` files in `samples/` are the live artifacts — open them in a browser to

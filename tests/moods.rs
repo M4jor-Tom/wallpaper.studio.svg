@@ -1,9 +1,9 @@
 //! Every config choice the schema offers must be catalogued by mood.
 use std::collections::BTreeSet;
 
-use bgsvg::{mood::MOODS, params::DESCRIPTOR};
 use prost::Message;
 use prost_types::FileDescriptorSet;
+use wallpaper_studio_svg::{mood::MOODS, params::DESCRIPTOR};
 
 /// The messages whose oneof branches are config choices.
 const CHOICE_HOLDERS: [&str; 3] = ["Background", "Icon", "Overlay"];

@@ -1,6 +1,6 @@
 # Graphic mood: zine
 
-Reference for anyone — human or agent — extending the zine mood of the `bgsvg`
+Reference for anyone — human or agent — extending the zine mood of the `wallpaper-studio-svg`
 crate. It records *why* the output looks the way it does. It is the opposite of
 [blueprint](../blueprint/README.md) on purpose: blueprint's rules (no black, no
 warmth, two desaturated hues, nothing loud) do **not** apply here, and zine's do
@@ -239,7 +239,7 @@ the scene; put a second beat on the head.
 
 ```sh
 nix develop -c cargo build --release
-for f in docs/moods/zine/samples/*.json; do target/release/bgsvg "$f"; done
+for f in docs/moods/zine/samples/*.json; do target/release/wallpaper-studio-svg "$f"; done
 ```
 
 The `.svg` files in `samples/` are the live artifacts; `sheet.png` is a still of them.

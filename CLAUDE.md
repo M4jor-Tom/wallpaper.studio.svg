@@ -2,21 +2,21 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-`svg_builder` generates a **self-contained, CSS-animated SVG** wallpaper. Two **moods** ship: `blueprint` (a hexagon lattice with sparse triangles + a center icon) and `zine` (a black print: snowy backgrounds, a rider head on a spinning board). Any background, icon and overlay combine across moods. The root `bgsvg` crate is a standalone generator: the askama templates under `templates/` are inlined into the binary at compile time, so nothing is read from disk at runtime, and the rendered SVG itself carries no external assets — even the "space" starfield is drawn as SVG primitives, so output stays small and crisp at any resolution.
+`wallpaper.studio.svg` generates a **self-contained, CSS-animated SVG** wallpaper. Two **moods** ship: `blueprint` (a hexagon lattice with sparse triangles + a center icon) and `zine` (a black print: snowy backgrounds, a rider head on a spinning board). Any background, icon and overlay combine across moods. The root `wallpaper-studio-svg` crate is a standalone generator: the askama templates under `templates/` are inlined into the binary at compile time, so nothing is read from disk at runtime, and the rendered SVG itself carries no external assets — even the "space" starfield is drawn as SVG primitives, so output stays small and crisp at any resolution.
 
 ## Commands
 
 ```sh
-nix run .#bgsvg                        # renders the schema's defaults
-nix run .#bgsvg -- path/to/config.json
+nix run .#wallpaper-studio-svg                        # renders the schema's defaults
+nix run .#wallpaper-studio-svg -- path/to/config.json
 nix develop -c cargo test             # generator — run after ANY change
-nix flake check                       # build and test the standalone bgsvg package
+nix flake check                       # build and test the standalone wallpaper-studio-svg package
 nix develop -c cargo test --test golden -- --ignored regenerate_the_corpus   # ONLY after an intended visual change
-nix build                              # default package = bgsvg; runs cargo test
+nix build                              # default package = wallpaper-studio-svg; runs cargo test
 ```
 Without Nix: Rust 1.85+ and `protoc` on `PATH`.
 
-Keep `bgsvg` independent of Studio project playback and bindings.
+Keep `wallpaper-studio-svg` independent of Studio project playback and bindings.
 
 **Root `cargo test` checks the generator** — one command, two questions, and a change is unfinished until it passes. Consumers such as `wallpaper.studio.ui` link this crate as a Cargo dependency (`render_to_string`, `load`, `params::{parse_res, RESOLUTIONS, DESCRIPTOR}`, and the mood catalogue `mood::{Mood, MOODS}`), so those are public API: renaming one breaks a build outside this tree. `MOODS` tags every `oneof` branch (`background.summit`, `icon.ship`, the `zine` block) with its moods, and a test walks `DESCRIPTOR` so a new branch cannot be missing from it.
 
@@ -26,7 +26,7 @@ Keep `bgsvg` independent of Studio project playback and bindings.
 
 ## Architecture
 
-`src/svg.rs` assembles the page; `src/blueprint/{trihex,matrix,icon,style}.rs` and `src/zine/*.rs` draw it; `src/mood.rs` is the mood catalogue; `src/params.rs` is the boundary with the outside world; `src/rng.rs` is why the picture is reproducible. `flake.nix` wraps the generator as the `bgsvg` app and uses the same package for `nix flake check`. Each mood owns a folder of code (`src/<mood>/`), templates (`templates/<mood>/`) and docs. Read `docs/moods/<mood>/` (README + images + `samples/`) for the mood you are touching before touching anything visual — it is that mood's graphic contract, and the point is to extend the look without breaking it.
+`src/svg.rs` assembles the page; `src/blueprint/{trihex,matrix,icon,style}.rs` and `src/zine/*.rs` draw it; `src/mood.rs` is the mood catalogue; `src/params.rs` is the boundary with the outside world; `src/rng.rs` is why the picture is reproducible. `flake.nix` wraps the generator as the `wallpaper-studio-svg` app and uses the same package for `nix flake check`. Each mood owns a folder of code (`src/<mood>/`), templates (`templates/<mood>/`) and docs. Read `docs/moods/<mood>/` (README + images + `samples/`) for the mood you are touching before touching anything visual — it is that mood's graphic contract, and the point is to extend the look without breaking it.
 
 **One config, one render** — an optional JSON config path is the whole input
 (no argument renders the schema's defaults) and `parameters.proto` is its

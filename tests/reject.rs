@@ -1,7 +1,10 @@
 use std::io::Write;
 
 fn rejected(config: Option<&str>, why: &str) {
-    let dir = std::env::temp_dir().join(format!("bgsvg-reject-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!(
+        "wallpaper-studio-svg-reject-{}",
+        std::process::id()
+    ));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("parameters.json");
     if let Some(text) = config {
@@ -10,7 +13,7 @@ fn rejected(config: Option<&str>, why: &str) {
     } else {
         let _ = std::fs::remove_file(&path);
     }
-    let code = bgsvg::run(&[path.to_string_lossy().into_owned()]);
+    let code = wallpaper_studio_svg::run(&[path.to_string_lossy().into_owned()]);
     std::fs::remove_dir_all(&dir).ok();
     assert_eq!(code, 2, "{why}: expected exit 2, got {code}");
 }
@@ -56,19 +59,22 @@ fn every_bad_config_exits_two() {
 #[test]
 fn two_arguments_are_a_usage_error() {
     let args = ["--configs".to_string(), "--configs".to_string()];
-    assert_eq!(bgsvg::run(&args), 2);
+    assert_eq!(wallpaper_studio_svg::run(&args), 2);
 }
 
 // the control: otherwise a run() that always returned 2 would pass every rejection above
 #[test]
 fn a_valid_config_exits_zero() {
     // own directory: tests run in parallel
-    let dir = std::env::temp_dir().join(format!("bgsvg-accept-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!(
+        "wallpaper-studio-svg-accept-{}",
+        std::process::id()
+    ));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("parameters.json");
     let mut f = std::fs::File::create(&path).unwrap();
     f.write_all(br#"{"output":{"stdout":{}}}"#).unwrap();
-    let code = bgsvg::run(&[path.to_string_lossy().into_owned()]);
+    let code = wallpaper_studio_svg::run(&[path.to_string_lossy().into_owned()]);
     std::fs::remove_dir_all(&dir).ok();
     assert_eq!(code, 0, "a valid config must exit 0, got {code}");
 }

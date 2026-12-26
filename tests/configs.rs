@@ -1,8 +1,10 @@
-use bgsvg::mood::{MOODS, Mood};
-use bgsvg::params::{Glyph, Ground, parse, resolve, trihex, valid_configs, validate};
-use bgsvg::svg::build_svg;
-use bgsvg::{load, render_to_string};
 use serde_json::json;
+use wallpaper_studio_svg::mood::{MOODS, Mood};
+use wallpaper_studio_svg::params::{
+    Glyph, Ground, parse, resolve, trihex, valid_configs, validate,
+};
+use wallpaper_studio_svg::svg::build_svg;
+use wallpaper_studio_svg::{load, render_to_string};
 
 #[test]
 fn every_valid_config_dispatches_correctly() {

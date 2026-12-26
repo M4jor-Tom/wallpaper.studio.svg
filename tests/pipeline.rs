@@ -1,11 +1,11 @@
-use bgsvg::{Error, load, render_to_string};
+use wallpaper_studio_svg::{Error, load, render_to_string};
 
 #[test]
 fn render_to_string_is_the_pipeline_the_cli_runs() {
     let (_, scene) = load("{}").expect("{} is a complete config");
     assert_eq!(
         render_to_string("{}", 640, 360).unwrap(),
-        bgsvg::svg::build_svg(640, 360, &scene),
+        wallpaper_studio_svg::svg::build_svg(640, 360, &scene),
         "render_to_string must produce exactly what the CLI would write"
     );
 }
