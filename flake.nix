@@ -1,5 +1,5 @@
 {
-  description = "wallpaper.studio.svg — animated SVG background generator (mood + resolution matching)";
+  description = "wallpaper.studio.svg — animated SVG background generator";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
 

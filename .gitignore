@@ -1,9 +1,7 @@
 /out/
-/preview/
 /result
 /*.svg
 /.superpowers/
-__pycache__/
 /target/
 
 # >>> bootstrap (managed block: rerun /bootstrap to update)

@@ -9,12 +9,10 @@
 - [x] One command runs every check — ADR [0014](adr/0014-one-command-runs-every-check.md)
 - [x] WASM target dropped; the UI links the crate — ADR [0015](adr/0015-drop-the-wasm-target.md)
 - [x] Moods and the zine mood — [spec](superpowers/specs/2026-11-13-moods-and-zine-design.md) · [plan](superpowers/plans/2026-11-13-moods-and-zine.md) · ADR [0016](adr/0016-moods-as-folders-and-a-catalogue.md) [0017](adr/0017-background-becomes-a-oneof.md)
+- [x] `wallpaper.studio.ui` filters items by `mood::MOODS` and uses `background.trihex`.
 
 # Planned
 
-- [ ] A mood filter in `wallpaper.studio.ui` — list items by `mood::MOODS`, and adopt the
-  `background.trihex` schema (the studio pins this crate through `Cargo.lock`, so it keeps
-  working until someone runs `cargo update -p wallpaper-studio-svg`).
 - [ ] Field paths on `Error::Invalid` — only one cross-field rule exists today
   (`CLOSEOPEN` with `NONE`) and its message names both fields, so a consumer can
   place it without one. Revisit when a second cross-field rule appears.

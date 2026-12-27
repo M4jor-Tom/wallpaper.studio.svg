@@ -10,6 +10,7 @@ pub mod svg;
 pub mod zine;
 
 use std::fmt;
+use std::io::{self, Write};
 
 #[derive(Debug)]
 pub enum Error {
@@ -49,75 +50,71 @@ pub fn load(json: &str) -> Result<(params::Parameters, params::Scene), Error> {
     Ok((p, scene))
 }
 
-/// Rejects zero sizes, which `Lattice::new` would divide by; the CLI path gets the same check from `parse_res`.
+/// Accepts the same dimensions as `params::parse_res`.
 pub fn render_to_string(json: &str, w: u32, h: u32) -> Result<String, Error> {
-    if w == 0 || h == 0 {
-        return Err(Error::Invalid("width and height must be non-zero".into()));
-    }
+    params::validate_size(w, h)?;
     let (_, scene) = load(json)?;
     Ok(svg::build_svg(w, h, &scene))
 }
 
-fn render(text: &str) -> Result<(), Error> {
-    let (p, scene) = load(text)?;
-    let sink = p.output.as_ref().and_then(|o| o.sink.as_ref());
-
-    if let Some(params::output::Sink::Stdout(s)) = sink {
-        let (w, h) = params::parse_res(&s.resolution)?;
-        print!("{}", svg::build_svg(w, h, &scene));
-        return Ok(());
-    }
-    if let Some(params::output::Sink::File(f)) = sink {
-        let (w, h) = params::parse_res(&f.resolution)?;
-        std::fs::write(&f.path, svg::build_svg(w, h, &scene))?;
-        println!("{}", f.path);
-        return Ok(());
-    }
-
-    let (dir, resolutions): (&str, &[String]) = match sink {
-        Some(params::output::Sink::Directory(d)) => (&d.path, &d.resolutions),
-        _ => ("", &[]),
+fn render(p: &params::Parameters, scene: &params::Scene) -> Result<(), Error> {
+    let at = |path: &str, e: io::Error| Error::Io(io::Error::new(e.kind(), format!("{path}: {e}")));
+    let stdout = |s: &str| {
+        let mut out = io::stdout().lock();
+        out.write_all(s.as_bytes())
+            .and_then(|_| out.flush())
+            .map_err(|e| at("stdout", e))
     };
+    let file = |path: &str, w, h| {
+        std::fs::write(path, svg::build_svg(w, h, scene)).map_err(|e| at(path, e))?;
+        stdout(&format!("{path}\n"))
+    };
+    let (dir, resolutions): (&str, &[String]) =
+        match p.output.as_ref().and_then(|o| o.sink.as_ref()) {
+            Some(params::output::Sink::Stdout(s)) => {
+                let (w, h) = params::parse_res(&s.resolution)?;
+                return stdout(&svg::build_svg(w, h, scene));
+            }
+            Some(params::output::Sink::File(f)) => {
+                let (w, h) = params::parse_res(&f.resolution)?;
+                return file(&f.path, w, h);
+            }
+            Some(params::output::Sink::Directory(d)) => (&d.path, &d.resolutions),
+            None => ("", &[]),
+        };
     let dir = if dir.is_empty() { "out" } else { dir };
-    std::fs::create_dir_all(dir)?;
-    let sizes: Vec<(u32, u32)> = if resolutions.is_empty() {
-        vec![params::parse_res("")?]
+    std::fs::create_dir_all(dir).map_err(|e| at(dir, e))?;
+    let default = [String::new()];
+    let resolutions = if resolutions.is_empty() {
+        &default
     } else {
         resolutions
-            .iter()
-            .map(|r| params::parse_res(r))
-            .collect::<Result<_, _>>()?
     };
-    for (w, h) in sizes {
+    for resolution in resolutions {
+        let (w, h) = params::parse_res(resolution)?;
         let path = format!("{dir}/{}-{}-{w}x{h}.svg", scene.prefix(), scene.slug());
-        std::fs::write(&path, svg::build_svg(w, h, &scene))?;
-        println!("{path}");
+        file(&path, w, h)?;
     }
     Ok(())
 }
 
 pub fn run(args: &[String]) -> i32 {
     let (label, text) = match args {
-        [] => ("(defaults)".to_string(), Ok("{}".to_string())),
-        [a] if a == "--configs" => {
-            for c in params::valid_configs(0) {
-                println!(
-                    "{}",
-                    serde_json::to_string(&c).expect("a config must serialise")
-                );
-            }
-            return 0;
-        }
-        [a] => (a.clone(), std::fs::read_to_string(a).map_err(Error::Io)),
+        [] => ("(defaults)", Ok("{}".to_string())),
+        [a] => (a.as_str(), std::fs::read_to_string(a).map_err(Error::Io)),
         _ => {
-            eprintln!("usage: wallpaper-studio-svg [config.json | --configs]");
+            eprintln!("usage: wallpaper-studio-svg [config.json]");
             return 2;
         }
     };
-    match text.and_then(|t| render(&t)) {
+    let result = text
+        .and_then(|t| load(&t))
+        .map_err(|e| format!("{label}: {e}"))
+        .and_then(|(p, scene)| render(&p, &scene).map_err(|e| e.to_string()));
+    match result {
         Ok(()) => 0,
         Err(e) => {
-            eprintln!("{label}: {e}");
+            eprintln!("{e}");
             2
         }
     }

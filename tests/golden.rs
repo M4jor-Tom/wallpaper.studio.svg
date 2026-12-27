@@ -1,4 +1,4 @@
-//! Golden corpus: every schema-valid config, kept beside the SVG it renders.
+//! Golden corpus: each sampled config beside the SVG it renders.
 use sha2::{Digest, Sha512};
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -42,7 +42,7 @@ fn corpus() -> Corpus {
         let line = serde_json::to_string(cfg).expect("a config must serialise");
         let svg = render_to_string(&line, w, h).unwrap_or_else(|e| panic!("{line}: {e}"));
         roxmltree::Document::parse(&svg).unwrap_or_else(|e| panic!("{line}: {e}"));
-        // on disk: exactly what `wallpaper-studio-svg --configs` prints plus a newline; the name hashes these bytes
+        // The hashed JSON includes its trailing newline.
         let json = format!("{line}\n").into_bytes();
         out.insert(sha(&json), (json, svg.into_bytes()));
     }
@@ -211,13 +211,17 @@ fn the_corpus_is_unchanged() {
     assert!(bad.is_empty(), "{}", report(&bad));
 }
 
-/// Rewrites all 42 goldens. `#[ignore]`d: a moved golden is a regression until proven otherwise (ADR 0009).
+/// Rewrites the whole corpus. `#[ignore]`d: a moved golden is a regression until proven otherwise (ADR 0009).
 #[test]
 #[ignore = "rewrites the corpus; run it only after an intended visual change"]
 fn regenerate_the_corpus() {
     let _lock = CORPUS.lock().unwrap_or_else(|e| e.into_inner());
     let want = corpus();
-    std::fs::remove_dir_all(ROOT).expect("the corpus directory must be removable");
+    if let Err(e) = std::fs::remove_dir_all(ROOT)
+        && e.kind() != std::io::ErrorKind::NotFound
+    {
+        panic!("cannot remove {ROOT}: {e}");
+    }
     for (json_hash, (json_blob, svg_blob)) in &want {
         let svg_hash = sha(svg_blob);
         let d = Path::new(ROOT).join(&svg_hash);

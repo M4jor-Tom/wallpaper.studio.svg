@@ -34,14 +34,19 @@ fn load_returns_the_message_too_so_the_cli_can_pick_a_sink() {
 }
 
 #[test]
-fn render_to_string_rejects_a_zero_dimension_before_it_can_overflow() {
-    assert!(matches!(
-        render_to_string("{}", 0, 360).unwrap_err(),
-        Error::Invalid(_)
-    ));
-    assert!(matches!(
-        render_to_string("{}", 640, 0).unwrap_err(),
-        Error::Invalid(_)
-    ));
+fn render_to_string_rejects_invalid_dimensions_before_drawing() {
+    for (w, h) in [(0, 360), (640, 0), (32769, 1080), (65, 1), (1, 65)] {
+        assert!(
+            matches!(render_to_string("{}", w, h), Err(Error::Invalid(_))),
+            "{w}x{h}"
+        );
+    }
     assert!(render_to_string("{}", 640, 360).is_ok());
+}
+
+#[test]
+#[should_panic(expected = "64:1")]
+fn build_svg_rejects_excessive_aspect_ratios() {
+    let (_, scene) = load("{}").unwrap();
+    wallpaper_studio_svg::svg::build_svg(65, 1, &scene);
 }

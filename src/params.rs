@@ -319,7 +319,7 @@ pub fn resolve(p: &Parameters) -> Scene {
                 color: if m.color.is_empty() {
                     MATRIX_COLOR.to_string()
                 } else {
-                    m.color.clone()
+                    m.color.trim().to_ascii_lowercase()
                 },
             });
     Scene {
@@ -350,7 +350,7 @@ pub fn validate(p: &Parameters) -> Result<(), Error> {
             return Err(Error::Invalid(format!(
                 "overlay.matrix.angle {} is outside 0-360 \
                  (0 = falling down, increasing clockwise)",
-                crate::geom::fmt(m.angle)
+                m.angle
             )));
         }
         let color = if m.color.is_empty() {
@@ -394,7 +394,12 @@ pub fn validate(p: &Parameters) -> Result<(), Error> {
             .map_err(|e| Error::Invalid(format!("{field}: {e}")))
     };
     match p.output.as_ref().and_then(|o| o.sink.as_ref()) {
-        Some(output::Sink::File(f)) => check(&f.resolution, "output.file.resolution")?,
+        Some(output::Sink::File(f)) => {
+            if f.path.is_empty() {
+                return Err(Error::Invalid("output.file.path must not be empty".into()));
+            }
+            check(&f.resolution, "output.file.resolution")?;
+        }
         Some(output::Sink::Stdout(s)) => check(&s.resolution, "output.stdout.resolution")?,
         Some(output::Sink::Directory(d)) => {
             for r in &d.resolutions {
@@ -418,14 +423,26 @@ pub const RESOLUTIONS: [(&str, (u32, u32)); 8] = [
     ("ultrawide", (3440, 1440)),
 ];
 
-/// Empty -> 1080p, else a preset name or WIDTHxHEIGHT. Zero dimensions are rejected.
+/// Geometry scales with the short side, so aspect ratio bounds the number of cells.
+pub(crate) fn validate_size(w: u32, h: u32) -> Result<(), Error> {
+    let (short, long) = (w.min(h), w.max(h));
+    if short == 0 || long > 32768 || u64::from(long) > 64 * u64::from(short) {
+        return Err(Error::Invalid(format!(
+            "bad resolution '{w}x{h}': use 1–32768 per side with aspect ratio at most 64:1"
+        )));
+    }
+    Ok(())
+}
+
+/// Empty -> 1080p, else a preset name or WIDTHxHEIGHT.
 pub fn parse_res(s: &str) -> Result<(u32, u32), Error> {
     // Default on the raw input, before trimming: whitespace-only is rejected, as in Python.
     let s = if s.is_empty() { "1080p" } else { s };
     let s = s.trim().to_lowercase();
     let s = s.as_str();
-    if let Some((_, wh)) = RESOLUTIONS.iter().find(|(name, _)| *name == s) {
-        return Ok(*wh);
+    if let Some(&(_, (w, h))) = RESOLUTIONS.iter().find(|(name, _)| *name == s) {
+        validate_size(w, h)?;
+        return Ok((w, h));
     }
     let bad = || {
         let names: Vec<&str> = RESOLUTIONS.iter().map(|(n, _)| *n).collect();
@@ -438,11 +455,7 @@ pub fn parse_res(s: &str) -> Result<(u32, u32), Error> {
         w.parse::<u32>().map_err(|_| bad())?,
         h.parse::<u32>().map_err(|_| bad())?,
     );
-    if w == 0 || h == 0 {
-        return Err(Error::Invalid(format!(
-            "bad resolution '{s}': both dimensions must be non-zero"
-        )));
-    }
+    validate_size(w, h)?;
     Ok((w, h))
 }
 
@@ -610,7 +623,7 @@ mod tests {
             &parse(
                 r##"{"seed":7,"background":{"trihex":{"motion":"CLOSEOPEN","image":"STARFIELD"}},
                     "icon":{"ship":{}},
-                    "overlay":{"matrix":{"angle":250,"color":"#395e53cc"}}}"##,
+                    "overlay":{"matrix":{"angle":250,"color":" #395E53CC "}}}"##,
             )
             .unwrap(),
         );
@@ -748,17 +761,52 @@ mod tests {
     }
 
     #[test]
-    fn valid_configs_are_the_corpus() {
-        let cfgs = valid_configs(0);
-        assert_eq!(cfgs.len(), 147);
-        assert_eq!(
-            serde_json::to_string(&cfgs[0]).unwrap(),
-            r#"{"background":{"trihex":{"image":"NONE","motion":"STATIC"}},"icon":{"hexatri":{"motion":"ROTATE"}},"overlay":{},"seed":0}"#
-        );
-        for c in &cfgs {
-            let text = serde_json::to_string(c).unwrap();
-            let p = parse(&text).unwrap_or_else(|e| panic!("{text}: {e}"));
-            validate(&p).unwrap_or_else(|e| panic!("{text}: {e}"));
+    fn resolution_limits_apply_in_both_orientations() {
+        for (w, h) in [(32768, 512), (512, 32768), (1, 64), (64, 1)] {
+            assert_eq!(parse_res(&format!("{w}x{h}")).unwrap(), (w, h));
+        }
+        for bad in [
+            "0x1",
+            "32769x1024",
+            "1024x32769",
+            "65x1",
+            "1x65",
+            "4294967295x1",
+        ] {
+            assert!(parse_res(bad).is_err(), "accepted {bad}");
+        }
+    }
+
+    #[test]
+    fn invalid_fields_report_the_path_and_offending_value() {
+        for (config, field, value) in [
+            (r#"{"output":{"file":{}}}"#, "output.file.path", "empty"),
+            (
+                r#"{"output":{"file":{"path":"a.svg","resolution":"32769x1080"}}}"#,
+                "output.file.resolution",
+                "32769x1080",
+            ),
+            (
+                r#"{"output":{"stdout":{"resolution":"1x65"}}}"#,
+                "output.stdout.resolution",
+                "1x65",
+            ),
+            (
+                r#"{"output":{"directory":{"resolutions":["4k","65x1"]}}}"#,
+                "output.directory.resolutions",
+                "65x1",
+            ),
+            (
+                r#"{"overlay":{"matrix":{"angle":360.001}}}"#,
+                "overlay.matrix.angle",
+                "360.001",
+            ),
+        ] {
+            let message = validate(&parse(config).unwrap()).unwrap_err().to_string();
+            assert!(
+                message.contains(field) && message.contains(value),
+                "{message}"
+            );
         }
     }
 

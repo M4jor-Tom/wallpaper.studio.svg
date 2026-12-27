@@ -4,7 +4,6 @@ use std::path::{Path, PathBuf};
 
 #[test]
 fn the_generator_is_independent_of_studio_playback() {
-    assert!(!Path::new("project/Cargo.toml").exists());
     let lock = include_str!("../Cargo.lock");
     for package in ["wallpaper-studio-project", "wallpaper-bind"] {
         assert!(

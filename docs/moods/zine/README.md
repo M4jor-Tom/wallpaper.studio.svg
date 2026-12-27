@@ -100,13 +100,14 @@ so the icon, the settings and the overlay never move a mountain.
   it.
 - **`halfpipe`** — the pipe from one end. A near and a far U-section with quarter-ellipse
   transitions; the far one is wider than the head so walls and floor read as one pipe
-  underneath it. Left wall hatched, right wall black, floor spot halftone at 60%, three
-  ribs, lip, coping and deck lines, and the summit's sunburst centred higher. The seed varies
-  only the snow.
+  underneath it. On frames narrower than 16:9 the near walls narrow with the frame so
+  the floor still tapers into the distance. Left wall hatched, right wall black, floor spot
+  halftone at 60%, three ribs, lip, coping and deck lines, and the summit's sunburst centred
+  higher. The seed varies only the snow.
 - **Snow** (`snow` on each background) — `FLURRY` (default): paper squares 1.6–2.9 units,
   opacity 0.4–0.9, an 18 s loop. `BLIZZARD`: slanted streaks, about three times as dense, a
-  6 s loop drifting left. `NO_SNOW`: none. Density is per unit of area, so file size scales
-  with resolution, not with a fixed count.
+  6 s loop drifting left. `NO_SNOW`: none. A repeating tile keeps the snow markup bounded
+  regardless of resolution.
 
 ## The sticker
 

@@ -12,6 +12,7 @@ const CHOICE_HOLDERS: [&str; 3] = ["Background", "Icon", "Overlay"];
 /// the `CHOICE_HOLDERS`, and each top-level mood block.
 fn schema_choices() -> BTreeSet<String> {
     let set = FileDescriptorSet::decode(DESCRIPTOR).unwrap();
+    assert_eq!(set.file[0].package(), "wallpaper.studio.svg");
     let mut out = BTreeSet::new();
     for msg in set.file.iter().flat_map(|f| &f.message_type) {
         match msg.name() {

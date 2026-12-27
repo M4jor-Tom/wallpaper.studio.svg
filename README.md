@@ -62,8 +62,8 @@ renderer memory** at 1080p. Both keyframe spans are derived from one constant, s
 a window cannot fall out of step with its blind.
 
 `background.trihex.motion CLOSEOPEN` needs something to reveal, so it is rejected with
-`background.trihex.image NONE` rather than rendering nothing — the one rule
-`parameters.proto` cannot express, checked in `validate()`:
+`background.trihex.image NONE` rather than rendering nothing. `validate()`
+checks this combination because `parameters.proto` cannot express the rule:
 
 ```sh
 $ wallpaper-studio-svg closeopen-none.json
@@ -95,11 +95,10 @@ the icon).
 ```sh
 nix run .#wallpaper-studio-svg                           # the schema's defaults
 nix run .#wallpaper-studio-svg -- path/to/config.json
-nix run .#wallpaper-studio-svg -- --configs              # dump the corpus as JSON lines
 nix develop -c cargo test                 # generator checks
 ```
 
-Without Nix: Rust 1.85+ (edition 2024) and `protoc` on `PATH`, then
+Without Nix: Rust 1.88+ (edition 2024) and `protoc` on `PATH`, then
 `cargo build --release`.
 
 ## Configuration
@@ -121,7 +120,7 @@ so `{}` is a complete config.
 | field | default | meaning |
 |---|---|---|
 | `seed` | `0` | layout depends only on this, never on the animation, icon, image or overlay |
-| `output.file` | — | `{ path, resolution }` — one `.svg` |
+| `output.file` | — | `{ path, resolution }` — one `.svg`; `path` must be non-empty |
 | `output.stdout` | — | `{ resolution }` — write to stdout |
 | `output.directory` | `{ "path": "out", "resolutions": ["1080p"] }` | one file per resolution |
 | `background.trihex.motion` | `STATIC` | `STATIC` `SCAN` `LIGHTS` `CLOSEOPEN` (`CLOSEOPEN` needs an image) |
@@ -155,12 +154,8 @@ Zine example, with every punk head animation on:
 A resolution is a preset (`720p` `1080p` `1440p` `4k` `mobile` `tablet`
 `square` `ultrawide`) or `WIDTHxHEIGHT`. Empty means `1080p`.
 
-Three things the old flags allowed and this does not. `rotate` exists only
-inside `hexatri`, so no icon inherits an animation it has no use for; the
-matrix `angle` and `color` exist only inside `matrix`, so they cannot be set
-with no rain to steer; and one output stream carries one resolution, so
-writing four sizes to a single file is not expressible. `CLOSEOPEN` with
-`NONE` is the one rule the schema cannot carry — it is rejected at load.
+Each side must be 1–32768 pixels and the longer side at most 64 times the
+shorter. The CLI and `render_to_string` enforce the same limits.
 
 ## Check the generator
 
@@ -195,15 +190,17 @@ exactly as written. So `sha512sum` reproduces every name in the corpus, and
 nothing has to trust this program to check its own work:
 
 ```sh
-sha512sum tests/golden/<D>/*                              # -> <F>, <D>
-nix run .#wallpaper-studio-svg -- tests/golden/<D>/<F>_parameters.json
-sha512sum out/trihex-*.svg                               # -> D
+# Choose any corpus directory, blueprint or zine.
+dir=$(find tests/golden -mindepth 1 -maxdepth 1 -type d -print -quit)
+sha512sum "$dir"/*
+svg=$(nix run .#wallpaper-studio-svg -- "$dir"/*_parameters.json)
+sha512sum "$svg"  # same hash as the directory name
 ```
 
 Keeping the SVG rather than only its hash is what lets a failure say *what*
 moved — it reports the first differing byte with the text either side, since a
-line diff says nothing about a one-line document. The corpus is 4.2 MB, about
-0.6 MB compressed.
+line diff says nothing about a one-line document. The 147 config/SVG pairs take about
+11.5 MB (294 files).
 
 A moved golden is a regression until proven otherwise, so rewriting the corpus
 is an `#[ignore]`d test you have to ask for by name:

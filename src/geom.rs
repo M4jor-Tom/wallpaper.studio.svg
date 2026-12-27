@@ -13,7 +13,7 @@ pub const NB: [[(i32, i32); 6]; 2] = [
 pub fn fmt(x: f64) -> String {
     let s = format!("{x:.2}");
     let t = s.trim_end_matches('0').trim_end_matches('.');
-    if t.is_empty() || t == "-0" {
+    if t == "-0" {
         "0".to_string()
     } else {
         t.to_string()
@@ -49,7 +49,10 @@ pub struct Lattice {
 }
 
 impl Lattice {
+    /// # Panics
+    /// If the dimensions exceed the limits accepted by `params::parse_res`.
     pub fn new(w: u32, h: u32) -> Self {
+        crate::params::validate_size(w, h).expect("invalid lattice size");
         let (wf, hf) = (w as f64, h as f64);
         let u = wf.min(hf);
         let s = u / 9.0;

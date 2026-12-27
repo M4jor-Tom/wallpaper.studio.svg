@@ -68,7 +68,9 @@ impl Section {
 fn sections(f: &Frame) -> (Section, Section) {
     let s = f.s;
     let near_lip = f.w / 2.0 + 8.0 * s;
-    let (dx, dy) = (118.0 * s, 168.0 * s);
+    // Below the reference 640:360 aspect, narrow the walls with the frame
+    // so the near floor remains wider than the head-anchored far floor.
+    let (dx, dy) = (118.0 * s.min(f.w / 640.0), 168.0 * s);
     let near = Section {
         cx: f.cx,
         floor_y: f.h - 8.0 * s,
@@ -204,6 +206,15 @@ mod tests {
         let f = Frame::new(1920, 1080);
         let (_, far) = sections(&f);
         assert!(far.floor_y > f.cy + 64.0 * 1.06 * f.s);
+    }
+
+    #[test]
+    fn the_floor_narrows_into_the_distance() {
+        for (w, h) in crate::params::RESOLUTIONS.map(|(_, size)| size) {
+            let (near, far) = sections(&Frame::new(w, h));
+            assert!(near.half_floor > far.half_floor, "{w}x{h}");
+            assert!(near.lip_dx > far.lip_dx, "{w}x{h}");
+        }
     }
 
     #[test]

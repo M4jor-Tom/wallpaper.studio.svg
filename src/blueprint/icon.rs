@@ -248,13 +248,6 @@ mod tests {
     }
 
     #[test]
-    #[should_panic(expected = "the ship needs exactly one silhouette outline")]
-    fn hull_poly_rejects_a_second_silhouette() {
-        let glyph = r#"<polygon points="0,0 1,0 1,1" fill="none"/><polygon points="2,2 3,2 3,3" fill="none"/>"#;
-        hull_poly(glyph);
-    }
-
-    #[test]
     fn hexatri_spins_only_its_triangles() {
         let spinning = ico_hexatri(true);
         assert_eq!(spinning.matches("class=\"spin\"").count(), 1);

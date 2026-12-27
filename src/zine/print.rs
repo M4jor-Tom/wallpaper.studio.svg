@@ -17,7 +17,10 @@ pub struct Frame {
 }
 
 impl Frame {
+    /// # Panics
+    /// If the dimensions exceed the limits accepted by `params::parse_res`.
     pub fn new(w: u32, h: u32) -> Self {
+        crate::params::validate_size(w, h).expect("invalid frame size");
         let (w, h) = (w as f64, h as f64);
         let s = w.min(h) / 360.0;
         Self {

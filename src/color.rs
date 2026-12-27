@@ -18,15 +18,14 @@ pub fn hex_rgba(s: &str) -> Result<(String, f64), String> {
     let t = s.trim();
     let bad = || format!("bad colour '{s}': use #rrggbb or #rrggbbaa");
     let digits = t.strip_prefix('#').ok_or_else(bad)?;
-    let is_hex = |c: &u8| c.is_ascii_hexdigit();
-    if !(digits.len() == 6 || digits.len() == 8) || !digits.bytes().all(|c| is_hex(&c)) {
+    if !(digits.len() == 6 || digits.len() == 8) || !digits.bytes().all(|c| c.is_ascii_hexdigit()) {
         return Err(bad());
     }
     let (rgb, a) = digits.split_at(6);
     let alpha = if a.is_empty() {
         0xff
     } else {
-        u8::from_str_radix(a, 16).map_err(|_| bad())?
+        u8::from_str_radix(a, 16).expect("two validated hex digits")
     };
     Ok((format!("#{}", rgb.to_lowercase()), alpha as f64 / 255.0))
 }
@@ -54,6 +53,7 @@ mod tests {
     fn hex_rgba_splits_colour_and_alpha() {
         assert_eq!(hex_rgba("#8899AA").unwrap(), ("#8899aa".into(), 1.0));
         assert_eq!(hex_rgba(" #8899aa80 ").unwrap().1, 0x80 as f64 / 255.0);
+        assert!(hex_rgba("#395e5g").is_err());
         assert!(hex_rgba("395e53").is_err());
         assert!(hex_rgba("#395e5").is_err());
         assert!(hex_rgba("#395e53ccc").is_err());
